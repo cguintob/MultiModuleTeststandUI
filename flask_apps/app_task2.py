@@ -638,9 +638,10 @@ def cycle_tick():
         return jsonify({'status': 'error', 'message': 'DB not configured'}), 503
 
     with cycle_count_lock:
-        current_cycle_count += 1
-        if isinstance(reported, int) and reported > current_cycle_count:
-            current_cycle_count = reported
+        if isinstance(reported, int):
+            current_cycle_count = max(current_cycle_count, reported)
+        else:
+            current_cycle_count += 1
         count_to_write = current_cycle_count
 
     with psycopg2.connect(**HGCDB_access.get_connect_args()) as connection:
